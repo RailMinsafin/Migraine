@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Дневник мигреней</title>
+    <style>
+        /* =========================================================
+           АНТИ-МИГРЕНЬ ТЕМА (МЯГКАЯ ТЁМНАЯ ПАЛИТРА, MOBILE-FIRST)
+        ========================================================== */
+        :root {
+            --bg-main: #13151a;
+            --bg-card: #1c1f26;
+            --bg-input: #13151a;
+            --border: #2a2e39;
+            --text-main: #e8eaf0;
+            --text-muted: #989fb3;
+            --lavender: #a78bfa;
+            --lavender-dim: rgba(167, 139, 250, 0.16);
+            --teal: #5eead4;
+            --teal-dim: rgba(94, 234, 212, 0.14);
+            --coral: #f87171;
+            --coral-dim: rgba(248, 113, 113, 0.16);
+            --amber: #fbbf24;
+            --amber-dim: rgba(251, 191, 36, 0.15);
+            --radius-lg: 22px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            min-height: 100dvh;
+            overscroll-behavior-y: none;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Глобальный баннер ошибок */
+        #globalErrorBanner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            background: #5c1a1a;
+            color: #fecaca;
+            padding: 12px 16px;
+            font-size: 13px;
+            border-bottom: 2px solid var(--coral);
+            display: none;
+            word-break: break-word;
+        }
+        #globalErrorBanner button {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 4px 10px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* Мобильный контейнер */
+        .app-shell {
+            width: 100%;
+            max-width: 540px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-main);
+            border-left: 1px solid rgba(255, 255, 255, 0.04);
+            border-right: 1px solid rgba(255, 255, 255, 0.04);
+            position: relative;
+        }
+
+        /* Карточки и сетки */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+        }
+        .stack { display: flex; flex-direction: column; gap: 12px; }
+        .row { display: flex; align-items: center; gap: 10px; }
+        .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+        /* Кнопки */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            padding: 13px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.15s ease;
+            color: var(--text-main);
+            background: var(--bg-input);
+            font-family: inherit;
+            text-align: center;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-full { width: 100%; }
+        .btn-sm { padding: 8px 10px; font-size: 13px; border-radius: 12px; }
+
+        .btn-primary { background: var(--lavender); color: #13151a; }
+        .btn-teal { background: var(--teal-dim); border-color: rgba(94, 234, 212, 0.45); color: var(--teal); }
+        .btn-lavender-soft { background: var(--lavender-dim); border-color: rgba(167, 139, 250, 0.45); color: var(--lavender); }
+        .btn-ghost { background: var(--bg-input); border-color: var(--border); color: var(--text-muted); }
+        .btn-danger-soft { background: var(--coral-dim); border-color: rgba(248, 113, 113, 0.4); color: var(--coral); }
+
+        /* Поля ввода */
+        label.field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        input[type="datetime-local"],
+        input[type="url"],
+        textarea,
+        select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            color: var(--text-main);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        input:focus, textarea:focus, select:focus { border-color: var(--lavender); }
+        textarea { resize: vertical; min-height: 92px; }
+        input[type="range"] { width: 100%; accent-color: var(--lavender); cursor: pointer; height: 28px; }
+
+        /* Экран авторизации */
+        #authScreen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 24px 18px;
+            gap: 20px;
+        }
+        .auth-hero { text-align: center; }
+        .auth-logo {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 12px;
+            border-radius: 22px;
+            background: var(--lavender-dim);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        .auth-hero h1 { margin: 0 0 6px; font-size: 26px; font-weight: 800; }
+        .auth-hero p { margin: 0; font-size: 14px; color: var(--text-muted); }
+        .pin-input { text-align: center; font-size: 22px !important; font-weight: 800; letter-spacing: 0.45em; }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 4px;
+        }
+        .auth-tab {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .auth-tab.active {
+            background: var(--lavender);
+            color: #13151a;
+        }
+
+        .error-box {
+            background: var(--coral-dim);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #fecaca;
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .ok-box {
+            background: var(--teal-dim);
+            border: 1px solid rgba(94, 234, 212, 0.45);
+            color: var(--teal);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        /* Шапка */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(28, 31, 38, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .header-user { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .header-name { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sync-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .sync-badge.cloud { color: var(--teal); border-color: rgba(94, 234, 212, 0.35); }
+        .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+        /* Основной контент */
+        .main-content {
+            flex: 1;
+            padding: 14px 14px 96px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Нижняя навигация */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 540px;
+            background: rgba(28, 31, 38, 0.97);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            padding: 8px 6px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            z-index: 30;
+        }
+        .nav-item {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 14px;
+            padding: 8px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .nav-item span.icon { font-size: 19px; line-height: 1; }
+        .nav-item.active { background: var(--lavender-dim); color: var(--lavender); }
+
+        /* Мини-баннер стрика */
+        .streak-banner {
+            background: linear-gradient(135deg, rgba(94, 234, 212, 0.14), rgba(167, 139, 250, 0.12));
+            border: 1px solid rgba(94, 234, 212, 0.35);
+            border-radius: 18px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        /* Кнопка голосового ввода */
+        .mic-big-btn {
+            width: 100%;
+            padding: 15px 16px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 800;
+            border: 1px solid rgba(167, 139, 250, 0.45);
+            background: var(--lavender-dim);
+            color: var(--lavender);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: inherit;
+        }
+        .mic-big-btn.listening {
+            background: var(--coral);
+            color: #13151a;
+            border-color: var(--coral);
+            animation: softPulse 1.6s infinite;
+        }
+        @keyframes softPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.45); }
+            50% { box-shadow: 0 0 0 12px rgba(248, 113, 113, 0); }
+        }
+
+        /* Кнопки состояния */
+        .type-btn {
+            padding: 12px 6px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            line-height: 1.25;
+        }
+        .type-btn.active-migraine { background: var(--coral-dim); border-color: var(--coral); color: var(--coral); }
+        .type-btn.active-bad { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+        .type-btn.active-good { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+
+        /* Теги-триггеры */
+        .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+        .chip {
+            padding: 8px 11px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .chip.selected { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+
+        /* Бейджи */
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .badge-migraine { background: var(--coral-dim); color: var(--coral); }
+        .badge-bad { background: var(--amber-dim); color: var(--amber); }
+        .badge-good { background: var(--teal-dim); color: var(--teal); }
+
+        /* Статистика */
+        .stat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+        }
+        .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+        .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        /* Тепловая карта за 30 дней */
+        .heatmap { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+        .heat-cell {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+        .heat-migraine { background: var(--coral); color: #13151a; border-color: var(--coral); }
+        .heat-bad { background: var(--amber); color: #13151a; border-color: var(--amber); }
+        .heat-good { background: var(--teal); color: #13151a; border-color: var(--teal); }
+
+        /* Полоски прогресса */
+        .bar-track { width: 100%; height: 9px; background: var(--bg-input); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, var(--lavender), var(--teal)); border-radius: 99px; }
+
+        /* Форматированный ответ ИИ */
+        .ai-output h3 { margin: 14px 0 6px; font-size: 16px; color: var(--lavender); }
+        .ai-output h4 { margin: 12px 0 4px; font-size: 15px; color: var(--teal); }
+        .ai-output p { margin: 0 0 10px; font-size: 14.5px; }
+        .ai-output ul, .ai-output ol { margin: 0 0 10px; padding-left: 20px; }
+        .ai-output li { margin-bottom: 5px; font-size: 14.5px; }
+        .ai-output strong { color: #ffffff; }
+
+        /* Модальное окно */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+        .modal-box {
+            width: 100%;
+            max-width: 480px;
+            max-height: 88dvh;
+            overflow-y: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Тост */
+        #toast {
+            position: fixed;
+            top: 66px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            background: #232733;
+            border: 1px solid rgba(94, 234, 212, 0.45);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            max-width: 92vw;
+            text-align: center;
+        }
+        #toast.show { opacity: 1; }
+
+        /* Спиннер */
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(167, 139, 250, 0.25);
+            border-top-color: var(--lavender);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+
+    <!-- Глобальный перехватчик ошибок (защита от пустого экрана) -->
+    <script>
+        function showGlobalError(msg) {
+            var banner = document.getElementById('globalErrorBanner');
+            if (!banner) return;
+            banner.style.display = 'block';
+            banner.innerHTML = '⚠️ <b>Ошибка:</b> ' + String(msg) + ' <button onclick="this.parentElement.style.display=\'none\'">✕</button>';
+        }
+        window.onerror = function(message, source, lineno) {
+            showGlobalError(message + (lineno ? ' (стр. ' + lineno + ')' : ''));
+            return false;
+        };
+        window.addEventListener('unhandledrejection', function(event) {
+            var reason = event.reason ? (event.reason.message || String(event.reason)) : 'Неизвестная ошибка';
+            showGlobalError(reason);
+        });
+    </script>
+</head>
+<body>
+
+    <div id="globalErrorBanner"></div>
+    <div id="toast"></div>
+
+    <div class="app-shell">
+
+        <!-- =========================================================
+             ЭКРАН ВХОДА И РЕГИСТРАЦИИ (ИМЯ + 4 ЦИФРЫ PIN)
+        ========================================================== -->
+        <section id="authScreen">
+            <div class="auth-hero">
+                <div class="auth-logo">🌿</div>
+                <h1>Дневник мигреней</h1>
+                <p>Семейный помощник для поиска причин головной боли</p>
+            </div>
+
+            <div class="card stack">
+                <div class="auth-tabs">
+                    <button id="tabAuthLogin" type="button" class="auth-tab active">Войти</button>
+                    <button id="tabAuthReg" type="button" class="auth-tab">Новый профиль</button>
+                </div>
+
+                <div>
+                    <label class="field-label" for="authName">Ваше имя</label>
+                    <input id="authName" type="text" maxlength="30" placeholder="Например: Мама" autocomplete="username">
+                </div>
+                <div>
+                    <label class="field-label" for="authPin">PIN-код (4 цифры)</label>
+                    <input id="authPin" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="current-password">
+                </div>
+
+                <div id="authError" class="error-box hidden"></div>
+
+                <button id="btnAuthSubmit" type="button" class="btn btn-primary btn-full">Войти в дневник</button>
+
+                <div style="font-size: 12px; color: var(--text-muted); text-align: center;">
+                    Почта не нужна. У каждого члена семьи свой отдельный дневник.
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ОСНОВНОЙ ЭКРАН ПРИЛОЖЕНИЯ
+        ========================================================== -->
+        <section id="mainScreen" class="hidden" style="display:flex; flex-direction:column; flex:1;">
+            <header class="app-header">
+                <div class="header-user">
+                    <span style="font-size:20px;">🌿</span>
+                    <div style="min-width:0;">
+                        <div class="header-name" id="headerUserName">Профиль</div>
+                        <div class="sync-badge" id="syncBadge">💾 Локально</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="btnAdvice" class="btn btn-teal btn-sm" type="button">💡 СОВЕТ</button>
+                    <button id="btnAiSettings" class="btn btn-ghost btn-sm" type="button">⚙️ ИИ</button>
+                    <button id="btnLogout" class="btn btn-ghost btn-sm" type="button">Выход</button>
+                </div>
+            </header>
+
+            <main id="tabContent" class="main-content"></main>
+
+            <nav class="bottom-nav">
+                <button class="nav-item active" data-tab="diary" type="button">
+                    <span class="icon">📝</span><span>Запись</span>
+                </button>
+                <button class="nav-item" data-tab="stats" type="button">
+                    <span class="icon">📊</span><span>Статистика</span>
+                </button>
+                <button class="nav-item" data-tab="causes" type="button">
+                    <span class="icon">🔍</span><span>Причины</span>
+                </button>
+                <button class="nav-item" data-tab="guide" type="button">
+                    <span class="icon">📖</span><span>Инструкция</span>
+                </button>
+            </nav>
+        </section>
+
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="modalOverlay" class="modal-overlay hidden">
+        <div id="modalBox" class="modal-box"></div>
+    </div>
+
+    <script>
+        (function() {
+            // ==========================================
+            // 1. КОНСТАНТЫ И КОНФИГУРАЦИЯ
+            // ==========================================
+            const DEFAULT_DS_KEY = "Dbbd4781-8fbc-4544-9b81-c97b77b4584f";
+            const DEFAULT_DS_URL = "https://api.deepseek.com/chat/completions";
+            const DEFAULT_DS_MODEL = "deepseek-chat";
+
+            const LS_SESSION = "migraine_fam_session_v2";
+            const LS_AI_CFG = "migraine_fam_deepseek_cfg_v2";
+            const LS_USERS = "migraine_fam_local_users_v2";
+            const LS_ENTRIES = "migraine_fam_local_entries_v2";
+            const LS_CAUSES_PREFIX = "migraine_fam_causes_v2_";
+
+            const FIREBASE_CONFIG = {
+                apiKey: "AIzaSyDMFViFDoTMWGT9I7tBOJMb4AYshlU-T3w",
+                authDomain: "osumanager-6f18b.firebaseapp.com",
+                projectId: "osumanager-6f18b",
+                storageBucket: "osumanager-6f18b.firebasestorage.app",
+                messagingSenderId: "157275475290",
+                appId: "1:157275475290:web:1fd27af0e150b5b5dc3763",
+                measurementId: "G-S18K547ZGH"
+            };
+
+            const ALL_TRIGGERS = [
+                "Недосып", "Пересып", "Кофеин", "Стресс",
+                "Погода/давление", "Голод", "Экраны/свет", "Шум",
+                "Запахи", "Физ. нагрузка", "Алкоголь", "Сладкое/еда"
+            ];
+
+            // ==========================================
+            // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+            // ==========================================
+            let fb = null;
+            let cloudMode = false;
+            let authMode = "login"; // 'login' | 'register'
+            let currentUser = null; // { userId, name }
+            let entries = [];
+            let activeTab = "diary";
+            let unsubEntries = null;
+            let isListening = false;
+            let recognition = null;
+
+            function getNowLocalDateTime() {
+                const d = new Date();
+                const off = d.getTimezoneOffset();
+                return new Date(d.getTime() - off * 60000).toISOString().slice(0, 16);
+            }
+
+            function getTodayISO() {
+                return getNowLocalDateTime().slice(0, 10);
+            }
+
+            function createDefaultForm() {
+                return {
+                    datetime: getNowLocalDateTime(),
+                    type: "migraine",
+                    pain: 6,
+                    duration: 2,
+                    location: "",
+                    sleep: 7,
+                    triggers: [],
+                    meds: "",
+                    note: ""
+                };
+            }
+            let formState = createDefaultForm();
+
+            // ==========================================
+            // 3. FIREBASE FIRESTORE (ESM + TRY/CATCH + FALLBACK)
+            // ==========================================
+            function withTimeout(promise, ms) {
+                return Promise.race([
+                    promise,
+                    new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+                ]);
+            }
+
+            async function initFirebaseSafe() {
+                try {
+                    const [appMod, fsMod] = await withTimeout(Promise.all([
+                        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+                        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+                    ]), 4500);
+
+                    const app = appMod.initializeApp(FIREBASE_CONFIG);
+                    const db = fsMod.getFirestore(app);
+                    fb = {
+                        db,
+                        doc: fsMod.doc,
+                        getDoc: fsMod.getDoc,
+                        setDoc: fsMod.setDoc,
+                        addDoc: fsMod.addDoc,
+                        deleteDoc: fsMod.deleteDoc,
+                        collection: fsMod.collection,
+                        query: fsMod.query,
+                        where: fsMod.where,
+                        onSnapshot: fsMod.onSnapshot
+                    };
+                    cloudMode = true;
+                } catch (err) {
+                    console.warn("Firebase недоступен — используем localStorage:", err);
+                    cloudMode = false;
+                    fb = null;
+                }
+                updateSyncBadge();
+            }
+
+            function updateSyncBadge() {
+                const el = document.getElementById("syncBadge");
+                if (!el) return;
+                if (cloudMode) {
+                    el.textContent = "☁️ Облако";
+                    el.classList.add("cloud");
+                } else {
+                    el.textContent = "💾 Локально";
+                    el.classList.remove("cloud");
+                }
+            }
+
+            // ==========================================
+            // 4. УТИЛИТЫ (ТОСТ, МОДАЛКА, MARKDOWN, КОПИРОВАНИЕ)
+            // ==========================================
+            let toastTimer = null;
+            function showToast(msg) {
+                const el = document.getElementById("toast");
+                el.textContent = msg;
+                el.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+            }
+
+            function openModal(html) {
+                document.getElementById("modalBox").innerHTML = html;
+                document.getElementById("modalOverlay").classList.remove("hidden");
+            }
+            window.closeModal = function() {
+                document.getElementById("modalOverlay").classList.add("hidden");
+            };
+            document.getElementById("modalOverlay").addEventListener("click", (e) => {
+                if (e.target.id === "modalOverlay") window.closeModal();
+            });
+
+            function copyText(text, msg) {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand("copy");
+                    showToast(msg || "Скопировано! 📋");
+                } catch {
+                    showToast("Не удалось скопировать автоматически");
+                }
+                document.body.removeChild(ta);
+            }
+
+            function escapeHtml(str) {
+                return String(str == null ? "" : str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function getEntryDatePart(e) {
+                return (e.date || (e.datetime ? String(e.datetime).slice(0, 10) : "")).slice(0, 10);
+            }
+
+            function formatDateRu(iso) {
+                if (!iso) return "—";
+                const dPart = String(iso).slice(0, 10);
+                const tPart = String(iso).length > 10 ? " " + String(iso).slice(11, 16) : "";
+                const p = dPart.split("-");
+                return (p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : dPart) + tPart;
+            }
+
+            function formatMarkdown(raw) {
+                const lines = escapeHtml(raw).split(/\r?\n/);
+                let html = "";
+                let inList = false;
+
+                for (let line of lines) {
+                    const trimmed = line.trim();
+                    if (!trimmed) {
+                        if (inList) { html += "</ul>"; inList = false; }
+                        continue;
+                    }
+                    const bolded = trimmed.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+                    if (/^###\s+/.test(bolded)) {
+                        if (inList) { html += "</ul>"; inList = false; }
+                        html += `<h4>${bolded.replace(/^###\s+/, "")}</h4>`;
+                    } else if (/^##?\s+/.test(bolded)) {
+                        if (inList) { html += "</ul>"; inList = false; }
+                        html += `<h3>${bolded.replace(/^##?\s+/, "")}</h3>`;
+                    } else if (/^[-*•]\s+/.test(bolded)) {
+                        if (!inList) { html += "<ul>"; inList = true; }
+                        html += `<li>${bolded.replace(/^[-*•]\s+/, "")}</li>`;
+                    } else {
+                        if (inList) { html += "</ul>"; inList = false; }
+                        html += `<p>${bolded}</p>`;
+                    }
+                }
+                if (inList) html += "</ul>";
+                return html;
+            }
+
+            // ==========================================
+            // 5. ИНТЕГРАЦИЯ С DEEPSEEK API
+            // ==========================================
+            function getAiConfig() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(LS_AI_CFG) || "{}");
+                    return {
+                        apiKey: (saved.apiKey || DEFAULT_DS_KEY).trim(),
+                        endpoint: (saved.endpoint || DEFAULT_DS_URL).trim(),
+                        model: saved.model || DEFAULT_DS_MODEL
+                    };
+                } catch {
+                    return { apiKey: DEFAULT_DS_KEY, endpoint: DEFAULT_DS_URL, model: DEFAULT_DS_MODEL };
+                }
+            }
+
+            function saveAiConfig(cfg) {
+                localStorage.setItem(LS_AI_CFG, JSON.stringify(cfg));
+            }
+
+            async function callDeepSeek(systemPrompt, userPrompt, opts = {}) {
+                const cfg = getAiConfig();
+                const apiKey = (opts.apiKey !== undefined ? opts.apiKey : cfg.apiKey).trim();
+                const endpoint = (opts.endpoint !== undefined ? opts.endpoint : cfg.endpoint).trim() || DEFAULT_DS_URL;
+                const model = opts.model || cfg.model || DEFAULT_DS_MODEL;
+                const temperature = opts.temperature !== undefined ? opts.temperature : 0.7;
+
+                if (!apiKey) {
+                    throw new Error("Не указан API-ключ DeepSeek. Откройте «⚙️ ИИ» в шапке и вставьте ключ.");
+                }
+
+                const bodyPayload = {
+                    model,
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: userPrompt }
+                    ]
+                };
+                if (model !== "deepseek-reasoner") {
+                    bodyPayload.temperature = temperature;
+                }
+
+                let res;
+                try {
+                    res = await fetch(endpoint, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify(bodyPayload)
+                    });
+                } catch {
+                    throw new Error("Ошибка сети или CORS: браузер не смог достучаться до сервера ИИ. Проверьте интернет или Endpoint URL в настройках «⚙️ ИИ».");
+                }
+
+                if (!res.ok) {
+                    let details = "";
+                    try {
+                        const errJson = await res.json();
+                        details = errJson?.error?.message || "";
+                    } catch {}
+
+                    if (res.status === 401) {
+                        throw new Error("Ошибка 401 (Неверный API-ключ): сервер DeepSeek отклонил ключ. Проверьте его в «⚙️ ИИ» (официальный ключ DeepSeek обычно начинается с sk-...).");
+                    }
+                    if (res.status === 402) {
+                        throw new Error("Ошибка 402 (Недостаточно средств): на балансе аккаунта DeepSeek закончились кредиты.");
+                    }
+                    if (res.status === 404) {
+                        throw new Error("Ошибка 404 (Адрес или модель не найдены): проверьте Endpoint URL и выбранную модель в «⚙️ ИИ».");
+                    }
+                    if (res.status === 429) {
+                        throw new Error("Ошибка 429 (Слишком много запросов): подождите 10–20 секунд и попробуйте снова.");
+                    }
+                    throw new Error(`Ошибка DeepSeek (HTTP ${res.status})${details ? ": " + details : ""}`);
+                }
+
+                const data = await res.json();
+                const content = data?.choices?.[0]?.message?.content;
+                if (!content) {
+                    throw new Error("Нейросеть вернула пустой ответ. Попробуйте повторить запрос.");
+                }
+                return content.trim();
+            }
+
+            // ==========================================
+            // 6. ХРАНИЛИЩЕ ДАННЫХ (FIRESTORE + LOCALSTORAGE)
+            // ==========================================
+            function getLocalUsers() {
+                try { return JSON.parse(localStorage.getItem(LS_USERS) || "{}"); } catch { return {}; }
+            }
+            function saveLocalUsers(obj) {
+                localStorage.setItem(LS_USERS, JSON.stringify(obj));
+            }
+            function getLocalEntries(userId) {
+                try {
+                    return JSON.parse(localStorage.getItem(LS_ENTRIES) || "[]").filter(e => e.userId === userId);
+                } catch { return []; }
+            }
+            function saveLocalEntry(entry) {
+                const all = JSON.parse(localStorage.getItem(LS_ENTRIES) || "[]");
+                all.push(entry);
+                localStorage.setItem(LS_ENTRIES, JSON.stringify(all));
+            }
+            function deleteLocalEntry(id) {
+                const all = JSON.parse(localStorage.getItem(LS_ENTRIES) || "[]").filter(e => e.id !== id);
+                localStorage.setItem(LS_ENTRIES, JSON.stringify(all));
+            }
+
+            function sortEntries(list) {
+                return list.sort((a, b) => {
+                    const da = a.datetime || a.date || "";
+                    const db = b.datetime || b.date || "";
+                    return db.localeCompare(da) || (b.createdAt || 0) - (a.createdAt || 0);
+                });
+            }
+
+            // Переключение вкладок входа/регистрации
+            function setAuthMode(mode) {
+                authMode = mode;
+                document.getElementById("tabAuthLogin").classList.toggle("active", mode === "login");
+                document.getElementById("tabAuthReg").classList.toggle("active", mode === "register");
+                document.getElementById("btnAuthSubmit").textContent = mode === "login" ? "Войти в дневник" : "Создать профиль";
+                document.getElementById("authError").classList.add("hidden");
+            }
+            document.getElementById("tabAuthLogin").onclick = () => setAuthMode("login");
+            document.getElementById("tabAuthReg").onclick = () => setAuthMode("register");
+
+            document.getElementById("btnAuthSubmit").onclick = async () => {
+                const rawName = document.getElementById("authName").value.trim();
+                const pin = document.getElementById("authPin").value.trim();
+                const errBox = document.getElementById("authError");
+                const btn = document.getElementById("btnAuthSubmit");
+
+                errBox.classList.add("hidden");
+                if (rawName.length < 2) {
+                    errBox.textContent = "Введите имя (минимум 2 буквы).";
+                    errBox.classList.remove("hidden");
+                    return;
+                }
+                if (!/^\d{4}$/.test(pin)) {
+                    errBox.textContent = "PIN-код должен состоять ровно из 4 цифр.";
+                    errBox.classList.remove("hidden");
+                    return;
+                }
+
+                btn.disabled = true;
+                const userId = rawName.toLowerCase().replace(/\s+/g, "_");
+
+                try {
+                    if (cloudMode && fb) {
+                        try {
+                            const ref = fb.doc(fb.db, "migraine_users", userId);
+                            const snap = await withTimeout(fb.getDoc(ref), 4000);
+                            if (authMode === "login") {
+                                if (!snap.exists()) throw new Error("Профиль с таким именем не найден. Переключитесь на «Новый профиль».");
+                                if (String(snap.data().pin) !== pin) throw new Error("Неверный PIN-код.");
+                                enterApp({ userId, name: snap.data().name || rawName });
+                                return;
+                            } else {
+                                if (snap.exists()) throw new Error("Такое имя уже занято. Переключитесь на «Войти».");
+                                await withTimeout(fb.setDoc(ref, { name: rawName, pin, createdAt: Date.now() }), 4000);
+                                enterApp({ userId, name: rawName });
+                                return;
+                            }
+                        } catch (err) {
+                            if (err.message.includes("PIN") || err.message.includes("найден") || err.message.includes("занято")) {
+                                throw err;
+                            }
+                            console.warn("Firestore auth fallback to localStorage:", err);
+                            cloudMode = false;
+                            updateSyncBadge();
+                        }
+                    }
+
+                    // Локальный режим
+                    const users = getLocalUsers();
+                    if (authMode === "login") {
+                        if (!users[userId]) throw new Error("Профиль не найден на этом устройстве. Переключитесь на «Новый профиль».");
+                        if (String(users[userId].pin) !== pin) throw new Error("Неверный PIN-код.");
+                        enterApp({ userId, name: users[userId].name });
+                    } else {
+                        if (users[userId]) throw new Error("Такое имя уже существует. Переключитесь на «Войти».");
+                        users[userId] = { name: rawName, pin, createdAt: Date.now() };
+                        saveLocalUsers(users);
+                        enterApp({ userId, name: rawName });
+                    }
+                } catch (err) {
+                    errBox.textContent = err.message || "Ошибка входа.";
+                    errBox.classList.remove("hidden");
+                } finally {
+                    btn.disabled = false;
+                }
+            };
+
+            function subscribeEntries(userId) {
+                if (unsubEntries) { unsubEntries(); unsubEntries = null; }
+
+                if (cloudMode && fb) {
+                    try {
+                        const q = fb.query(fb.collection(fb.db, "migraine_entries"), fb.where("userId", "==", userId));
+                        unsubEntries = fb.onSnapshot(q, (snap) => {
+                            const arr = [];
+                            snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+                            entries = sortEntries(arr);
+                            renderActiveTab();
+                        }, () => {
+                            cloudMode = false;
+                            updateSyncBadge();
+                            entries = sortEntries(getLocalEntries(userId));
+                            renderActiveTab();
+                        });
+                        return;
+                    } catch {
+                        cloudMode = false;
+                        updateSyncBadge();
+                    }
+                }
+
+                entries = sortEntries(getLocalEntries(userId));
+                renderActiveTab();
+            }
+
+            async function saveEntryToStore(entryObj) {
+                if (cloudMode && fb) {
+                    try {
+                        await withTimeout(fb.addDoc(fb.collection(fb.db, "migraine_entries"), entryObj), 4000);
+                        return;
+                    } catch {
+                        cloudMode = false;
+                        updateSyncBadge();
+                    }
+                }
+                saveLocalEntry({ id: "loc_" + Date.now(), ...entryObj });
+                entries = sortEntries(getLocalEntries(currentUser.userId));
+                renderActiveTab();
+            }
+
+            async function deleteEntryFromStore(id) {
+                if (cloudMode && fb && !String(id).startsWith("loc_")) {
+                    try {
+                        await withTimeout(fb.deleteDoc(fb.doc(fb.db, "migraine_entries", id)), 4000);
+                        return;
+                    } catch {}
+                }
+                deleteLocalEntry(id);
+                entries = sortEntries(getLocalEntries(currentUser.userId));
+                renderActiveTab();
+            }
+
+            function enterApp(user) {
+                currentUser = user;
+                localStorage.setItem(LS_SESSION, JSON.stringify(user));
+                document.getElementById("headerUserName").textContent = user.name;
+                updateSyncBadge();
+                document.getElementById("authScreen").classList.add("hidden");
+                document.getElementById("mainScreen").classList.remove("hidden");
+                subscribeEntries(user.userId);
+                setTab("diary");
+            }
+
+            // ==========================================
+            // 7. КНОПКИ ШАПКИ (💡 СОВЕТ, ⚙️ ИИ, ВЫХОД)
+            // ==========================================
+            document.getElementById("btnLogout").onclick = () => {
+                if (unsubEntries) { unsubEntries(); unsubEntries = null; }
+                localStorage.removeItem(LS_SESSION);
+                currentUser = null;
+                entries = [];
+                document.getElementById("mainScreen").classList.add("hidden");
+                document.getElementById("authScreen").classList.remove("hidden");
+            };
+
+            document.getElementById("btnAiSettings").onclick = () => {
+                const cfg = getAiConfig();
+                openModal(`
+                    <div class="row-between">
+                        <h3 style="margin:0; font-size:17px;">⚙️ Настройки DeepSeek ИИ</h3>
+                        <button onclick="closeModal()" class="btn btn-ghost btn-sm">✕</button>
+                    </div>
+                    <div>
+                        <label class="field-label" for="cfgKey">API-ключ DeepSeek</label>
+                        <input id="cfgKey" type="text" value="${escapeHtml(cfg.apiKey)}" placeholder="sk-...">
+                    </div>
+                    <div>
+                        <label class="field-label" for="cfgUrl">Endpoint URL</label>
+                        <input id="cfgUrl" type="url" value="${escapeHtml(cfg.endpoint)}">
+                    </div>
+                    <div>
+                        <label class="field-label" for="cfgModel">Модель</label>
+                        <select id="cfgModel">
+                            <option value="deepseek-chat" ${cfg.model === "deepseek-chat" ? "selected" : ""}>deepseek-chat (быстрая V3)</option>
+                            <option value="deepseek-reasoner" ${cfg.model === "deepseek-reasoner" ? "selected" : ""}>deepseek-reasoner (глубокая R1)</option>
+                        </select>
+                    </div>
+                    <div id="testApiStatus" class="hidden"></div>
+                    <button id="btnTestApi" type="button" class="btn btn-teal btn-full">🔌 Проверить связь</button>
+                    <div class="grid-2">
+                        <button id="saveCfgBtn" type="button" class="btn btn-primary">Сохранить</button>
+                        <button id="resetCfgBtn" type="button" class="btn btn-ghost">По умолчанию</button>
+                    </div>
+                `);
+
+                document.getElementById("btnTestApi").onclick = async () => {
+                    const stBox = document.getElementById("testApiStatus");
+                    const testBtn = document.getElementById("btnTestApi");
+                    stBox.className = "ok-box";
+                    stBox.textContent = "⏳ Проверяем связь с DeepSeek...";
+                    stBox.classList.remove("hidden");
+                    testBtn.disabled = true;
+
+                    try {
+                        const ans = await callDeepSeek(
+                            "Ответь коротко по-русски: Связь работает!",
+                            "Проверка подключения.",
+                            {
+                                apiKey: document.getElementById("cfgKey").value.trim(),
+                                endpoint: document.getElementById("cfgUrl").value.trim(),
+                                model: document.getElementById("cfgModel").value
+                            }
+                        );
+                        stBox.className = "ok-box";
+                        stBox.textContent = "✅ Успешно! Ответ ИИ: " + ans.slice(0, 120);
+                    } catch (err) {
+                        stBox.className = "error-box";
+                        stBox.textContent = "❌ " + err.message;
+                    } finally {
+                        testBtn.disabled = false;
+                    }
+                };
+
+                document.getElementById("saveCfgBtn").onclick = () => {
+                    saveAiConfig({
+                        apiKey: document.getElementById("cfgKey").value.trim(),
+                        endpoint: document.getElementById("cfgUrl").value.trim() || DEFAULT_DS_URL,
+                        model: document.getElementById("cfgModel").value
+                    });
+                    window.closeModal();
+                    showToast("Настройки ИИ сохранены ✅");
+                };
+
+                document.getElementById("resetCfgBtn").onclick = () => {
+                    localStorage.removeItem(LS_AI_CFG);
+                    window.closeModal();
+                    showToast("Настройки сброшены по умолчанию");
+                };
+            };
+
+            document.getElementById("btnAdvice").onclick = async () => {
+                if (entries.length < 1) {
+                    openModal(`
+                        <div class="row-between">
+                            <h3 style="margin:0; font-size:17px; color:var(--teal);">💡 Совет на сегодня</h3>
+                            <button onclick="closeModal()" class="btn btn-ghost btn-sm">✕</button>
+                        </div>
+                        <div style="font-size:14.5px;">
+                            <p style="margin-top:0;">Пока в дневнике нет записей, но вот бережные советы на сегодня:</p>
+                            <p>• Выпейте стакан воды и постарайтесь не пропускать приёмы пищи.</p>
+                            <p>• Сделайте первую запись (даже если день <b>🌿 Хороший</b>) — так ИИ быстрее поймёт ваши особенности.</p>
+                        </div>
+                        <button onclick="closeModal()" class="btn btn-primary btn-full">Понятно</button>
+                    `);
+                    return;
+                }
+
+                openModal(`
+                    <div style="text-align:center; padding:26px 8px;">
+                        <div class="spinner"></div>
+                        <div style="margin-top:14px; font-weight:700; font-size:15px;">💡 Подбираем персональные советы...</div>
+                        <div style="margin-top:4px; font-size:12px; color:var(--text-muted);">Анализируем ваши последние записи</div>
+                    </div>
+                `);
+
+                try {
+                    const compact = entries.slice(0, 25).map(e => ({
+                        date: getEntryDatePart(e), type: e.type, pain: e.pain,
+                        duration: e.duration, location: e.location, sleep: e.sleep,
+                        triggers: e.triggers, meds: e.meds, note: e.note
+                    }));
+
+                    const sys = "Ты — тёплый, заботливый семейный помощник по дневнику мигреней. Обращайся на «вы». Отвечай по-русски, структурированно, с эмпатией и без сложного медицинского жаргона.";
+                    const usr = `Пользователь: ${currentUser.name}. На основе последних записей дневника дай 3–5 конкретных, тёплых и бережных советов именно для этого человека на сегодня и ближайшие дни.\n\nЗАПИСИ:\n${JSON.stringify(compact)}`;
+
+                    const reply = await callDeepSeek(sys, usr, { temperature: 0.7 });
+                    openModal(`
+                        <div class="row-between">
+                            <h3 style="margin:0; font-size:17px; color:var(--teal);">💡 Персональные советы</h3>
+                            <button onclick="closeModal()" class="btn btn-ghost btn-sm">✕</button>
+                        </div>
+                        <div class="ai-output">${formatMarkdown(reply)}</div>
+                        <div style="font-size:11.5px; color:var(--text-muted);">Советы носят информационный характер и не заменяют консультацию врача.</div>
+                        <button onclick="closeModal()" class="btn btn-primary btn-full">Спасибо!</button>
+                    `);
+                } catch (err) {
+                    openModal(`
+                        <div class="error-box">${escapeHtml(err.message)}</div>
+                        <button onclick="closeModal()" class="btn btn-ghost btn-full">Закрыть</button>
+                    `);
+                }
+            };
+
+            // ==========================================
+            // 8. РАСЧЁТ СТАТИСТИКИ
+            // ==========================================
+            function calcStats() {
+                const migraines = entries.filter(e => e.type === "migraine");
+                const bads = entries.filter(e => e.type === "bad");
+                const goods = entries.filter(e => e.type === "good");
+                const todayMs = new Date(getTodayISO()).getTime();
+                const ms30 = 30 * 86400000;
+
+                const migraines30 = migraines.filter(e => {
+                    const d = getEntryDatePart(e);
+                    return d && (todayMs - new Date(d).getTime()) <= ms30;
+                }).length;
+
+                let streak = 0;
+                if (migraines.length > 0) {
+                    const lastDate = getEntryDatePart(migraines[0]);
+                    streak = Math.max(0, Math.floor((todayMs - new Date(lastDate).getTime()) / 86400000));
+                } else {
+                    const uniqueDays = new Set(entries.map(getEntryDatePart).filter(Boolean));
+                    streak = uniqueDays.size;
+                }
+
+                const avgPain = migraines.length
+                    ? (migraines.reduce((s, e) => s + (Number(e.pain) || 0), 0) / migraines.length).toFixed(1)
+                    : "0";
+                const avgDur = migraines.length
+                    ? (migraines.reduce((s, e) => s + (Number(e.duration) || 0), 0) / migraines.length).toFixed(1)
+                    : "0";
+
+                // Рейтинг триггеров по дням с мигренью и плохим состоянием
+                const problemDays = entries.filter(e => e.type === "migraine" || e.type === "bad");
+                const counts = {};
+                problemDays.forEach(e => (e.triggers || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
+                const topTriggers = Object.entries(counts)
+                    .map(([name, count]) => ({
+                        name,
+                        count,
+                        pct: problemDays.length ? Math.round((count / problemDays.length) * 100) : 0
+                    }))
+                    .sort((a, b) => b.count - a.count);
+
+                return {
+                    streak,
+                    migrainesTotal: migraines.length,
+                    migraines30,
+                    badsTotal: bads.length,
+                    goodsTotal: goods.length,
+                    avgPain,
+                    avgDur,
+                    topTriggers
+                };
+            }
+
+            // ==========================================
+            // 9. НАВИГАЦИЯ ПО ВКЛАДКАМ
+            // ==========================================
+            function setTab(tab) {
+                activeTab = tab;
+                document.querySelectorAll(".nav-item").forEach(btn => {
+                    btn.classList.toggle("active", btn.dataset.tab === tab);
+                });
+                renderActiveTab();
+            }
+            document.querySelectorAll(".nav-item").forEach(btn => {
+                btn.onclick = () => setTab(btn.dataset.tab);
+            });
+
+            function renderActiveTab() {
+                const el = document.getElementById("tabContent");
+                if (!currentUser) return;
+                if (activeTab === "diary") renderDiaryTab(el);
+                else if (activeTab === "stats") renderStatsTab(el);
+                else if (activeTab === "causes") renderCausesTab(el);
+                else if (activeTab === "guide") renderGuideTab(el);
+            }
+
+            // ==========================================
+            // ВКЛАДКА 1: 📝 ЗАПИСЬ
+            // ==========================================
+            function renderDiaryTab(el) {
+                const st = calcStats();
+                const showPain = formState.type !== "good";
+
+                el.innerHTML = `
+                    <!-- Мини-баннер стрика -->
+                    <div class="streak-banner">
+                        <div class="row" style="gap:8px;">
+                            <span style="font-size:20px;">🌿</span>
+                            <span style="font-size:14px; font-weight:700;">Дней без мигрени:</span>
+                        </div>
+                        <strong style="font-size:20px; color:var(--teal);">${st.streak}</strong>
+                    </div>
+
+                    <!-- Голосовой ввод и ИИ-разбор -->
+                    <div class="card stack">
+                        <button id="micBtn" type="button" class="mic-big-btn ${isListening ? "listening" : ""}">
+                            ${isListening ? "⏹️ Остановить запись (слушаю...)" : "🎙️ Надиктовать запись голосом"}
+                        </button>
+                        <textarea id="noteInput" placeholder="Расскажите своими словами: как спали, что ели/пили, где и как сильно болит, какая погода, какие таблетки приняли...">${escapeHtml(formState.note)}</textarea>
+                        <button id="btnAiParse" type="button" class="btn btn-teal btn-full">✨ Разобрать текст с помощью ИИ</button>
+                    </div>
+
+                    <!-- Ручная форма -->
+                    <div class="card stack">
+                        <div>
+                            <label class="field-label">Состояние</label>
+                            <div class="grid-3">
+                                <button type="button" data-type="migraine" class="type-btn ${formState.type === "migraine" ? "active-migraine" : ""}">🤕 Мигрень</button>
+                                <button type="button" data-type="bad" class="type-btn ${formState.type === "bad" ? "active-bad" : ""}">🌫️ Плохое состояние</button>
+                                <button type="button" data-type="good" class="type-btn ${formState.type === "good" ? "active-good" : ""}">🌿 Хороший день</button>
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div>
+                                <label class="field-label" for="dtInput">Дата и время</label>
+                                <input id="dtInput" type="datetime-local" value="${formState.datetime}">
+                            </div>
+                            <div>
+                                <label class="field-label" for="sleepInput">Сон (часов)</label>
+                                <input id="sleepInput" type="number" min="0" max="24" step="0.5" value="${formState.sleep}">
+                            </div>
+                        </div>
+
+                        ${showPain ? `
+                            <div>
+                                <div class="row-between" style="margin-bottom:4px;">
+                                    <label class="field-label" style="margin:0;">Сила боли (0–10)</label>
+                                    <strong id="painVal" style="color:var(--coral); font-size:17px;">${formState.pain} / 10</strong>
+                                </div>
+                                <input id="painSlider" type="range" min="0" max="10" value="${formState.pain}">
+                            </div>
+
+                            <div class="grid-2">
+                                <div>
+                                    <label class="field-label" for="durInput">Длительность (ч)</label>
+                                    <input id="durInput" type="number" min="0" max="72" step="0.5" value="${formState.duration}">
+                                </div>
+                                <div>
+                                    <label class="field-label" for="locInput">Где болит</label>
+                                    <input id="locInput" type="text" value="${escapeHtml(formState.location)}" placeholder="Висок, лоб, затылок...">
+                                </div>
+                            </div>
+                        ` : ""}
+
+                        <div>
+                            <label class="field-label">Возможные триггеры</label>
+                            <div class="chips-wrap">
+                                ${ALL_TRIGGERS.map(t => {
+                                    const sel = formState.triggers.includes(t);
+                                    return `<button type="button" data-trig="${t}" class="chip ${sel ? "selected" : ""}">${sel ? "✓ " : ""}${t}</button>`;
+                                }).join("")}
+                            </div>
+                        </div>
+
+                        ${showPain ? `
+                            <div>
+                                <label class="field-label" for="medsInput">Лекарства и помогло ли</label>
+                                <input id="medsInput" type="text" value="${escapeHtml(formState.meds)}" placeholder="Например: Суматриптан — помогло через час">
+                            </div>
+                        ` : ""}
+
+                        <button id="btnSaveEntry" type="button" class="btn btn-primary btn-full">💾 Сохранить запись</button>
+                    </div>
+
+                    <!-- Последние записи -->
+                    <div class="stack">
+                        <div class="field-label" style="padding-left:4px;">Последние записи (${entries.length})</div>
+                        ${entries.length === 0 ? `
+                            <div class="card" style="text-align:center; color:var(--text-muted); font-size:14px;">Записей пока нет. Сделайте первую запись выше!</div>
+                        ` : entries.slice(0, 10).map(e => {
+                            const bCls = e.type === "migraine" ? "badge-migraine" : e.type === "bad" ? "badge-bad" : "badge-good";
+                            const bTxt = e.type === "migraine" ? "🤕 Мигрень" : e.type === "bad" ? "🌫️ Плохое" : "🌿 Хороший";
+                            return `
+                                <div class="card stack" style="padding:14px; gap:8px;">
+                                    <div class="row-between">
+                                        <div class="row" style="flex-wrap:wrap; gap:6px;">
+                                            <strong style="font-size:14px;">${formatDateRu(e.datetime || e.date)}</strong>
+                                            <span class="badge ${bCls}">${bTxt}</span>
+                                            ${e.type !== "good" ? `<span style="font-size:12px; color:var(--text-muted);">Боль: <b>${e.pain}/10</b> • ${e.duration || 0}ч</span>` : ""}
+                                        </div>
+                                        <button data-del="${e.id}" class="btn btn-ghost btn-sm del-btn" style="padding:4px 8px;" title="Удалить">🗑️</button>
+                                    </div>
+                                    <div style="font-size:12px; color:var(--text-muted);">
+                                        Сон: ${e.sleep ?? "—"}ч ${e.type !== "good" && e.location ? `• ${escapeHtml(e.location)}` : ""}
+                                    </div>
+                                    ${e.triggers && e.triggers.length ? `
+                                        <div class="chips-wrap">
+                                            ${e.triggers.map(t => `<span style="font-size:11px; background:var(--bg-input); border:1px solid var(--border); padding:3px 8px; border-radius:8px; color:var(--text-muted);">${escapeHtml(t)}</span>`).join("")}
+                                        </div>
+                                    ` : ""}
+                                    ${e.meds ? `<div style="font-size:12.5px; color:var(--teal);">💊 ${escapeHtml(e.meds)}</div>` : ""}
+                                    ${e.note ? `<div style="font-size:13px; color:var(--text-muted); background:var(--bg-input); padding:8px 10px; border-radius:10px;">${escapeHtml(e.note)}</div>` : ""}
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                `;
+
+                document.getElementById("micBtn").onclick = toggleVoice;
+                document.getElementById("noteInput").oninput = (e) => { formState.note = e.target.value; };
+                document.getElementById("btnAiParse").onclick = parseNoteWithDeepSeek;
+                document.getElementById("dtInput").onchange = (e) => { formState.datetime = e.target.value; };
+                document.getElementById("sleepInput").oninput = (e) => { formState.sleep = Number(e.target.value) || 0; };
+
+                el.querySelectorAll(".type-btn").forEach(b => {
+                    b.onclick = () => {
+                        formState.type = b.dataset.type;
+                        if (formState.type === "good") formState.pain = 0;
+                        else if (formState.pain === 0) formState.pain = 5;
+                        renderActiveTab();
+                    };
+                });
+
+                const slider = document.getElementById("painSlider");
+                if (slider) {
+                    slider.oninput = (e) => {
+                        formState.pain = Number(e.target.value);
+                        document.getElementById("painVal").textContent = `${formState.pain} / 10`;
+                    };
+                }
+                const dur = document.getElementById("durInput");
+                if (dur) dur.oninput = (e) => { formState.duration = Number(e.target.value) || 0; };
+                const loc = document.getElementById("locInput");
+                if (loc) loc.oninput = (e) => { formState.location = e.target.value; };
+                const meds = document.getElementById("medsInput");
+                if (meds) meds.oninput = (e) => { formState.meds = e.target.value; };
+
+                el.querySelectorAll(".chip").forEach(b => {
+                    b.onclick = () => {
+                        const t = b.dataset.trig;
+                        if (formState.triggers.includes(t)) formState.triggers = formState.triggers.filter(x => x !== t);
+                        else formState.triggers.push(t);
+                        renderActiveTab();
+                    };
+                });
+
+                document.getElementById("btnSaveEntry").onclick = async () => {
+                    const btn = document.getElementById("btnSaveEntry");
+                    btn.disabled = true;
+                    btn.textContent = "Сохраняем...";
+                    try {
+                        const dt = formState.datetime || getNowLocalDateTime();
+                        await saveEntryToStore({
+                            userId: currentUser.userId,
+                            datetime: dt,
+                            date: dt.slice(0, 10),
+                            type: formState.type,
+                            pain: formState.type === "good" ? 0 : Number(formState.pain || 0),
+                            duration: formState.type === "good" ? 0 : Number(formState.duration || 0),
+                            location: formState.type === "good" ? "" : (formState.location || "").trim(),
+                            sleep: Number(formState.sleep || 0),
+                            triggers: [...formState.triggers],
+                            meds: formState.type === "good" ? "" : (formState.meds || "").trim(),
+                            note: (formState.note || "").trim(),
+                            createdAt: Date.now()
+                        });
+                        formState = createDefaultForm();
+                        showToast("Запись сохранена! 🌿");
+                        renderActiveTab();
+                    } catch (err) {
+                        showToast("Ошибка сохранения: " + err.message);
+                        btn.disabled = false;
+                        btn.textContent = "💾 Сохранить запись";
+                    }
+                };
+
+                el.querySelectorAll(".del-btn").forEach(b => {
+                    b.onclick = async () => {
+                        await deleteEntryFromStore(b.dataset.del);
+                        showToast("Запись удалена");
+                    };
+                });
+            }
+
+            function toggleVoice() {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) {
+                    showToast("Голосовой ввод работает в Chrome / Android");
+                    return;
+                }
+                if (isListening && recognition) {
+                    recognition.stop();
+                    return;
+                }
+                recognition = new SR();
+                recognition.lang = "ru-RU";
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                const prefix = formState.note ? formState.note.trim() + " " : "";
+
+                recognition.onstart = () => { isListening = true; renderActiveTab(); };
+                recognition.onresult = (ev) => {
+                    let txt = "";
+                    for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+                    formState.note = prefix + txt;
+                    const ta = document.getElementById("noteInput");
+                    if (ta) ta.value = formState.note;
+                };
+                recognition.onerror = () => {
+                    isListening = false;
+                    renderActiveTab();
+                    showToast("Не удалось распознать речь. Проверьте доступ к микрофону.");
+                };
+                recognition.onend = () => { isListening = false; renderActiveTab(); };
+                recognition.start();
+            }
+
+            async function parseNoteWithDeepSeek() {
+                const txt = (formState.note || "").trim();
+                if (txt.length < 4) return showToast("Сначала надиктуйте или напишите текст 🎙️");
+
+                const btn = document.getElementById("btnAiParse");
+                btn.disabled = true;
+                btn.textContent = "✨ DeepSeek разбирает текст...";
+
+                try {
+                    const sys = "Ты — точный парсер дневника мигреней. Верни СТРОГО валидный JSON-объект без пояснений и лишнего текста.";
+                    const usr = `Разбери рассказ пользователя и верни строго JSON:
+{
+  "type": "migraine" | "bad" | "good",
+  "pain": число от 0 до 10,
+  "duration": число часов (например 2.5),
+  "location": строка (например "Правый висок", "Лоб", "Затылок" или ""),
+  "sleep": число часов сна (если не упомянуто, 7),
+  "triggers": массив строк ТОЛЬКО из списка ${JSON.stringify(ALL_TRIGGERS)},
+  "meds": строка с лекарствами и помогло ли (или "")
+}
+РАССКАЗ: "${txt}"`;
+
+                    const raw = await callDeepSeek(sys, usr, { model: "deepseek-chat", temperature: 0.2 });
+                    const cleaned = raw.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+                    const match = cleaned.match(/\{[\s\S]*\}/);
+                    if (!match) throw new Error("Не удалось извлечь JSON из ответа ИИ.");
+                    const parsed = JSON.parse(match[0]);
+
+                    if (["migraine", "bad", "good"].includes(parsed.type)) formState.type = parsed.type;
+                    if (typeof parsed.pain === "number") formState.pain = Math.max(0, Math.min(10, Math.round(parsed.pain)));
+                    if (typeof parsed.duration === "number") formState.duration = Math.max(0, parsed.duration);
+                    if (typeof parsed.location === "string") formState.location = parsed.location;
+                    if (typeof parsed.sleep === "number") formState.sleep = Math.max(0, Math.min(24, parsed.sleep));
+                    if (Array.isArray(parsed.triggers)) formState.triggers = parsed.triggers.filter(t => ALL_TRIGGERS.includes(t));
+                    if (typeof parsed.meds === "string") formState.meds = parsed.meds;
+
+                    renderActiveTab();
+                    showToast("Поля заполнены! Проверьте и нажмите «Сохранить» ✨");
+                } catch (err) {
+                    showToast(err.message);
+                    renderActiveTab();
+                }
+            }
+
+            // ==========================================
+            // ВКЛАДКА 2: 📊 СТАТИСТИКА + ЭКСПОРТ
+            // ==========================================
+            function buildTextReport() {
+                const st = calcStats();
+                const lines = [
+                    `МЕДИЦИНСКИЙ ОТЧЁТ ДНЕВНИКА МИГРЕНЕЙ — ${currentUser.name}`,
+                    `Дата формирования: ${formatDateRu(getNowLocalDateTime())}`,
+                    `====================================================`,
+                    `Дней без мигрени подряд (стрик): ${st.streak}`,
+                    `Приступов мигрени всего / за 30 дней: ${st.migrainesTotal} / ${st.migraines30}`,
+                    `Дней «плохого состояния»: ${st.badsTotal}`,
+                    `Хороших дней: ${st.goodsTotal}`,
+                    `Средняя сила боли при мигрени: ${st.avgPain} / 10`,
+                    `Средняя длительность приступа: ${st.avgDur} ч`,
+                    ``,
+                    `ЧАСТЫЕ ТРИГГЕРЫ (по дням с мигренью и плохим состоянием):`,
+                    ...(st.topTriggers.length ? st.topTriggers.map(t => `• ${t.name}: ${t.pct}% (${t.count} раз)`) : ["• Недостаточно данных"]),
+                    ``,
+                    `ХРОНОЛОГИЯ ЗАПИСЕЙ (${entries.length}):`,
+                    ...entries.map(e => {
+                        const tName = e.type === "migraine" ? "МИГРЕНЬ" : e.type === "bad" ? "Плохое состояние" : "Хороший день";
+                        return `[${formatDateRu(e.datetime || e.date)}] ${tName}` +
+                            (e.type !== "good" ? ` | Боль: ${e.pain}/10, длит.: ${e.duration || 0}ч${e.location ? ", " + e.location : ""}` : "") +
+                            ` | Сон: ${e.sleep ?? "—"}ч` +
+                            (e.triggers?.length ? ` | Триггеры: ${e.triggers.join(", ")}` : "") +
+                            (e.meds ? ` | Лекарства: ${e.meds}` : "") +
+                            (e.note ? ` | Заметка: ${e.note}` : "");
+                    })
+                ];
+                return lines.join("\n");
+            }
+
+            function downloadFile(content, filename, mime) {
+                const blob = new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            function renderStatsTab(el) {
+                const st = calcStats();
+                const dayMap = {};
+                entries.forEach(e => {
+                    const d = getEntryDatePart(e);
+                    if (!d) return;
+                    const cur = dayMap[d];
+                    if (!cur || e.type === "migraine" || (e.type === "bad" && cur === "good")) dayMap[d] = e.type;
+                });
+
+                const today = new Date(getTodayISO());
+                const days30 = [];
+                for (let i = 29; i >= 0; i--) {
+                    const d = new Date(today.getTime() - i * 86400000);
+                    const iso = d.toISOString().slice(0, 10);
+                    days30.push({ iso, num: d.getDate(), type: dayMap[iso] || null });
+                }
+
+                el.innerHTML = `
+                    <div class="grid-2">
+                        <div class="stat-box">
+                            <div class="stat-label">🌿 Дней без мигрени</div>
+                            <div class="stat-val" style="color:var(--teal);">${st.streak} дн.</div>
+                            <div class="stat-sub">текущий стрик</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">🤕 Приступов мигрени</div>
+                            <div class="stat-val" style="color:var(--coral);">${st.migrainesTotal} <span style="font-size:14px; color:var(--text-muted);">/ ${st.migraines30}</span></div>
+                            <div class="stat-sub">всего / за 30 дней</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">🌫️ Плохое состояние</div>
+                            <div class="stat-val" style="color:var(--amber);">${st.badsTotal}</div>
+                            <div class="stat-sub">дней разбитости</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✨ Хороших дней</div>
+                            <div class="stat-val" style="color:var(--teal);">${st.goodsTotal}</div>
+                            <div class="stat-sub">ср. боль ${st.avgPain}/10 • ${st.avgDur}ч</div>
+                        </div>
+                    </div>
+
+                    <div class="card stack">
+                        <div class="row-between">
+                            <strong style="font-size:14px;">📅 Календарь за 30 дней</strong>
+                            <span style="font-size:11px; color:var(--text-muted);">🌿 Ок • 🌫️ Плохо • 🤕 Мигрень</span>
+                        </div>
+                        <div class="heatmap">
+                            ${days30.map(d => {
+                                const cls = d.type === "migraine" ? "heat-migraine" : d.type === "bad" ? "heat-bad" : d.type === "good" ? "heat-good" : "";
+                                return `<div class="heat-cell ${cls}" title="${formatDateRu(d.iso)}">${d.num}</div>`;
+                            }).join("")}
+                        </div>
+                    </div>
+
+                    <div class="card stack">
+                        <strong style="font-size:14px;">🎯 Рейтинг частых триггеров</strong>
+                        ${st.topTriggers.length === 0 ? `
+                            <div style="font-size:13px; color:var(--text-muted);">Отмечайте триггеры в днях с мигренью и плохим состоянием, чтобы увидеть статистику.</div>
+                        ` : st.topTriggers.slice(0, 8).map(t => `
+                            <div>
+                                <div class="row-between" style="font-size:13px;">
+                                    <span>${escapeHtml(t.name)}</span>
+                                    <strong style="color:var(--teal);">${t.pct}% (${t.count})</strong>
+                                </div>
+                                <div class="bar-track"><div class="bar-fill" style="width:${t.pct}%;"></div></div>
+                            </div>
+                        `).join("")}
+                    </div>
+
+                    <div class="card stack">
+                        <strong style="font-size:14px;">📤 Экспорт данных (для врача или близких)</strong>
+                        <button id="btnExpTxt" type="button" class="btn btn-lavender-soft btn-full">📄 Скачать отчёт (.txt)</button>
+                        <button id="btnExpCopy" type="button" class="btn btn-teal btn-full">📋 Скопировать отчёт</button>
+                        <button id="btnExpJson" type="button" class="btn btn-ghost btn-full">💾 Скачать резервную копию (.json)</button>
+                    </div>
+                `;
+
+                document.getElementById("btnExpTxt").onclick = () => {
+                    downloadFile(buildTextReport(), `migraine_report_${currentUser.userId}_${getTodayISO()}.txt`, "text/plain;charset=utf-8");
+                    showToast("Отчёт .txt скачан 📄");
+                };
+                document.getElementById("btnExpCopy").onclick = () => copyText(buildTextReport(), "Отчёт скопирован для мессенджера! 📋");
+                document.getElementById("btnExpJson").onclick = () => {
+                    downloadFile(JSON.stringify({ user: currentUser.name, exportedAt: getNowLocalDateTime(), entries }, null, 2), `migraine_backup_${currentUser.userId}.json`, "application/json;charset=utf-8");
+                    showToast("Резервная копия .json скачана 💾");
+                };
+            }
+
+            // ==========================================
+            // ВКЛАДКА 3: 🔍 ПРИЧИНЫ (ИИ-ДЕТЕКТИВ)
+            // ==========================================
+            function getSavedCausesHtml() {
+                if (!currentUser) return "";
+                return localStorage.getItem(LS_CAUSES_PREFIX + currentUser.userId) || "";
+            }
+            function saveCausesHtml(html) {
+                if (!currentUser) return;
+                localStorage.setItem(LS_CAUSES_PREFIX + currentUser.userId, html);
+            }
+
+            function renderCausesTab(el) {
+                const count = entries.length;
+                const progressPct = Math.min(100, Math.round((count / 7) * 100));
+                const savedHtml = getSavedCausesHtml();
+
+                el.innerHTML = `
+                    <div class="card stack">
+                        <div>
+                            <h2 style="margin:0 0 6px; font-size:18px;">🔍 ИИ-детектив причин мигреней</h2>
+                            <div style="font-size:13.5px; color:var(--text-muted);">
+                                Сравнивает ваши приступы, плохие и хорошие дни, чтобы найти реальные триггеры.
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="row-between" style="font-size:12.5px;">
+                                <span style="color:var(--text-muted);">Собрано записей: <b style="color:#fff;">${count}</b> (рекомендуем от 5–7)</span>
+                                <strong style="color:var(--teal);">${progressPct}%</strong>
+                            </div>
+                            <div class="bar-track"><div class="bar-fill" style="width:${progressPct}%;"></div></div>
+                        </div>
+
+                        <button id="btnFindCauses" type="button" class="btn btn-primary btn-full">🕵️ Найти причины мигреней (DeepSeek)</button>
+
+                        <div id="causesLoader" class="hidden" style="text-align:center; padding:20px 0;">
+                            <div class="spinner"></div>
+                            <div style="margin-top:12px; font-weight:700; font-size:14px;">🕵️ DeepSeek изучает дневник...</div>
+                            <div style="margin-top:4px; font-size:12px; color:var(--text-muted);">Ищем скрытые связи между сном, едой, погодой и болью</div>
+                        </div>
+
+                        <div id="causesOut" class="ai-output ${savedHtml ? "" : "hidden"}" style="background:var(--bg-input); border:1px solid var(--border); border-radius:16px; padding:16px;">
+                            ${savedHtml}
+                        </div>
+
+                        <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">
+                            🩺 <b>Важно:</b> ИИ-анализ помогает заметить закономерности, но не заменяет врача. Выгрузите отчёт во вкладке «Статистика», чтобы показать его неврологу.
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById("btnFindCauses").onclick = async () => {
+                    if (entries.length < 2) {
+                        showToast("Добавьте хотя бы 2 записи для первого анализа 🌿");
+                        return;
+                    }
+                    const btn = document.getElementById("btnFindCauses");
+                    const loader = document.getElementById("causesLoader");
+                    const out = document.getElementById("causesOut");
+                    btn.disabled = true;
+                    loader.classList.remove("hidden");
+                    out.classList.add("hidden");
+
+                    try {
+                        const compact = entries.slice(0, 80).map(e => ({
+                            date: formatDateRu(e.datetime || e.date),
+                            type: e.type, pain: e.pain, duration: e.duration,
+                            location: e.location, sleep: e.sleep,
+                            triggers: e.triggers, meds: e.meds, note: e.note
+                        }));
+
+                        const sys = "Ты — внимательный и бережный детектив-аналитик дневников мигреней. Отвечай на русском языке, понятно, с заголовками (##), списками (-) и **жирным текстом**.";
+                        const usr = `Проведи детективный разбор дневника пользователя ${currentUser.name} (включая мигрени, плохие дни и хорошие дни для сравнения):
+## 1. Топ вероятных триггеров
+(с отсылками к конкретным датам из дневника)
+## 2. Скрытые закономерности
+(дни недели, недосып/пересып, кофеин, погода, сочетания факторов)
+## 3. Эффективность лекарств
+(что реально помогает, а что нет)
+## 4. План проверки на следующую неделю
+(2–3 простых и бережных шага)
+## 5. Для визита к врачу
+(бережное напоминание, что это помощник для наблюдений и отличный материал для невролога)
+
+ИСТОРИЯ ЗАПИСЕЙ:
+${JSON.stringify(compact)}`;
+
+                        const reply = await callDeepSeek(sys, usr, { temperature: 0.6 });
+                        const html = formatMarkdown(reply);
+                        saveCausesHtml(html);
+                        out.innerHTML = html;
+                        out.classList.remove("hidden");
+                    } catch (err) {
+                        out.innerHTML = `<div class="error-box">${escapeHtml(err.message)}</div>`;
+                        out.classList.remove("hidden");
+                    } finally {
+                        loader.classList.add("hidden");
+                        btn.disabled = false;
+                    }
+                };
+            }
+
+            // ==========================================
+            // ВКЛАДКА 4: 📖 ИНСТРУКЦИЯ (ДЛЯ МАМЫ)
+            // ==========================================
+            function renderGuideTab(el) {
+                el.innerHTML = `
+                    <div class="card stack">
+                        <h2 style="margin:0; font-size:19px; color:var(--lavender);">📖 Как вести дневник</h2>
+                        <p style="margin:0; font-size:14.5px; color:var(--text-muted);">
+                            Этот дневник создан, чтобы спокойно и без лишних усилий выяснить, почему болит голова. На одну запись уходит меньше минуты.
+                        </p>
+                    </div>
+
+                    <div class="card stack">
+                        <strong style="color:var(--teal); font-size:15px;">1. Почему очень важно записывать ХОРОШИЕ дни?</strong>
+                        <p style="margin:0; font-size:14.5px;">
+                            Если отмечать только приступы, программа не сможет понять, что именно их вызывает. Когда вы отмечаете <b>🌿 Хороший день</b> (и сколько спали), ИИ видит разницу между плохим и хорошим днём и находит настоящую причину.
+                        </p>
+                    </div>
+
+                    <div class="card stack">
+                        <strong style="color:var(--lavender); font-size:15px;">2. Голосовой ввод: шпаргалка из 5 пунктов</strong>
+                        <p style="margin:0; font-size:14.5px;">Во вкладке «Запись» нажмите большую кнопку <b>🎙️ Надиктовать запись голосом</b> и просто расскажите:</p>
+                        <ol style="margin:0; padding-left:20px; font-size:14.5px;">
+                            <li>Как спали (сколько часов).</li>
+                            <li>Что ели и пили (был ли кофе, пропуск еды, сладкое).</li>
+                            <li>Где и насколько сильно болит (от 1 до 10).</li>
+                            <li>Какая была погода, был ли стресс или усталость.</li>
+                            <li>Какое лекарство выпили и помогло ли оно.</li>
+                        </ol>
+                        <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:12px; font-size:13.5px; color:var(--teal);">
+                            <b>Пример:</b> «Спала 5 часов, утром выпила кофе натощак, к обеду заболел правый висок на 7 из 10, погода пасмурная. Выпила суматриптан — помогло через час».
+                        </div>
+                        <p style="margin:0; font-size:13.5px; color:var(--text-muted);">
+                            Затем нажмите <b>«✨ Разобрать текст с помощью ИИ»</b> — поля заполнятся сами, останется нажать «💾 Сохранить запись».
+                        </p>
+                    </div>
+
+                    <div class="card stack">
+                        <strong style="color:var(--amber); font-size:15px;">3. Сколько записей нужно для поиска причин?</strong>
+                        <p style="margin:0; font-size:14.5px;">
+                            Первый разбор во вкладке <b>«🔍 Причины»</b> можно запустить уже после 2–3 записей, но самые точные выводы появляются через <b>5–7 дней</b> (а ещё лучше — через 2–3 недели регулярных отметок).
+                        </p>
+                    </div>
+
+                    <div class="card stack">
+                        <strong style="color:var(--teal); font-size:15px;">4. Кнопки «💡 СОВЕТ» и «📤 Экспорт»</strong>
+                        <p style="margin:0; font-size:14.5px;">
+                            • <b>💡 СОВЕТ</b> вверху экрана можно нажимать в любой день — помощник даст тёплые подсказки именно по вашим записям.<br><br>
+                            • <b>📤 Экспорт данных</b> во вкладке «📊 Статистика» позволяет скачать готовый текстовый отчёт или скопировать его в мессенджер, чтобы показать неврологу на приёме.
+                        </p>
+                    </div>
+                `;
+            }
+
+            // ==========================================
+            // 10. СТАРТ ПРИЛОЖЕНИЯ
+            // ==========================================
+            async function boot() {
+                try {
+                    const saved = localStorage.getItem(LS_SESSION);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.userId && parsed.name) {
+                            enterApp(parsed);
+                        }
+                    }
+                } catch {}
+
+                await initFirebaseSafe();
+                if (currentUser && cloudMode) {
+                    subscribeEntries(currentUser.userId);
+                }
+            }
+
+            boot();
+        })();
+    </script>
+</body>
+</html>
